@@ -1,7 +1,3 @@
-import { NextResponse } from "next/server";
+import { handlers } from "@/auth";
 
-// TODO: not implemented yet
-const notImplemented = () =>
-  NextResponse.json({ error: "Not implemented" }, { status: 501 });
-
-export { notImplemented as GET, notImplemented as POST };
+export const { GET, POST } = handlers;

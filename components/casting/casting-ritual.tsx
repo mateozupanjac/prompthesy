@@ -12,6 +12,7 @@ import { Coin } from "./coin";
 
 import { isMoving, isYang } from "@/lib/iching/casting";
 import { useReducedMotion } from "@/lib/hooks/use-reduced-motion";
+import { englishName } from "@/lib/iching/names";
 
 const RingOfChanges = dynamic(
   () =>
@@ -25,10 +26,6 @@ const LINE_NAMES: Record<number, string> = {
   8: "young yin",
   9: "old yang, changing",
 };
-
-// "Da Zhuang – The Power of the Great" → "The Power of the Great"
-const englishName = (name: string) =>
-  name.split(" – ").slice(1).join(" – ") || name;
 
 export function CastingRitual() {
   const reducedMotion = useReducedMotion();
@@ -87,16 +84,7 @@ export function CastingRitual() {
       : "";
 
   return (
-    <div className="flex min-h-screen flex-col items-center px-4 pb-16">
-      <header className="w-full max-w-5xl py-6">
-        <NextLink
-          className="font-display text-xl text-mist outline-none focus-visible:text-brass"
-          href="/"
-        >
-          Prompthesy
-        </NextLink>
-      </header>
-
+    <div className="flex flex-col items-center px-4 pb-16">
       <div className="relative aspect-square w-[min(92vw,64vh)]">
         <RingOfChanges
           movingLines={movingLines}
@@ -119,7 +107,7 @@ export function CastingRitual() {
         ) : (
           <>
             {reading ? (
-              <p className="text-2xl text-mist">
+              <p className="text-2xl text-silk">
                 {question ? `“${question}”` : "Your question, held in mind"}
               </p>
             ) : (
@@ -128,7 +116,7 @@ export function CastingRitual() {
                   Your question
                 </label>
                 <input
-                  className="w-full border-b border-crackle bg-transparent py-2 text-center text-2xl text-mist outline-none transition-colors placeholder:text-celadon/60 focus:border-brass"
+                  className="w-full border-b border-bone bg-transparent py-2 text-center text-2xl text-silk outline-none transition-colors placeholder:text-bone/60 focus:border-huang"
                   id="question"
                   maxLength={1000}
                   placeholder="What are you asking?"
@@ -136,7 +124,7 @@ export function CastingRitual() {
                   onChange={(e) => setQuestion(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && toss()}
                 />
-                <p className="mt-3 text-celadon">
+                <p className="mt-3 text-bone">
                   Hold the question in mind while you toss.
                 </p>
               </div>
@@ -151,14 +139,14 @@ export function CastingRitual() {
             <div className="flex flex-col items-center gap-2">
               <button
                 ref={tossButton}
-                className="rounded-full bg-brass px-8 py-3 text-lg text-night outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-mist focus-visible:ring-offset-4 focus-visible:ring-offset-night disabled:opacity-60"
+                className="rounded-full bg-huang px-8 py-3 text-lg text-xuan outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-silk focus-visible:ring-offset-4 focus-visible:ring-offset-xuan disabled:opacity-60"
                 disabled={status === "casting"}
                 type="button"
                 onClick={toss}
               >
                 Toss the coins
               </button>
-              <p className="text-celadon">
+              <p className="text-bone">
                 {revealed === 0
                   ? "Six tosses, one for each line"
                   : `Line ${revealed} of 6`}
@@ -166,7 +154,7 @@ export function CastingRitual() {
             </div>
 
             {status === "error" && (
-              <p className="text-brass" role="alert">
+              <p className="text-huang" role="alert">
                 Couldn’t cast the reading. Check your connection and toss again.
               </p>
             )}
@@ -191,33 +179,33 @@ function Result({
   return (
     <>
       <div>
-        <p className="flex items-baseline justify-center gap-4 text-mist">
+        <p className="flex items-baseline justify-center gap-4 text-silk">
           <span className="font-display text-5xl tabular-nums">{base.id}</span>
           <span className="font-hanzi text-5xl">{base.hanzi}</span>
         </p>
-        <p className="mt-3 text-2xl text-mist">{englishName(base.name)}</p>
-        <p className="mt-1 italic text-celadon">{base.pinyin}</p>
+        <p className="mt-3 text-2xl text-silk">{englishName(base.name)}</p>
+        <p className="mt-1 italic text-bone">{base.pinyin}</p>
       </div>
 
       {changes ? (
-        <p className="text-lg text-brass">
+        <p className="text-lg text-huang">
           Changes into {result.id}{" "}
           <span className="font-hanzi">{result.hanzi}</span>{" "}
           {englishName(result.name)}
         </p>
       ) : (
-        <p className="text-lg text-celadon">No changing lines</p>
+        <p className="text-lg text-bone">No changing lines</p>
       )}
 
       <div className="flex flex-col items-center gap-3">
         <NextLink
-          className="rounded-full bg-brass px-8 py-3 text-lg text-night outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-mist focus-visible:ring-offset-4 focus-visible:ring-offset-night"
+          className="rounded-full bg-huang px-8 py-3 text-lg text-xuan outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-silk focus-visible:ring-offset-4 focus-visible:ring-offset-xuan"
           href={`/readings/${reading.id}`}
         >
           Read your hexagram
         </NextLink>
         <button
-          className="text-celadon underline-offset-4 outline-none hover:underline focus-visible:text-brass focus-visible:underline"
+          className="text-bone underline-offset-4 outline-none hover:underline focus-visible:text-huang focus-visible:underline"
           type="button"
           onClick={onReset}
         >

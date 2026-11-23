@@ -22,16 +22,6 @@ const phases = {
   fire: "#B5452B", // 離
 };
 
-// Superseded "Ring of Changes" palette, still used by /readings/new until it's migrated
-const palette = {
-  night: "#16302B",
-  depth: "#10241F",
-  crackle: "#3E5E55",
-  celadon: "#8FB9A8",
-  mist: "#D9E2DE",
-  brass: "#C9A55C",
-};
-
 /** @type {import('tailwindcss').Config} */
 const config = {
   content: [
@@ -42,7 +32,6 @@ const config = {
   theme: {
     extend: {
       colors: {
-        ...palette,
         ...xuanHuang,
         phase: phases,
       },
@@ -77,12 +66,12 @@ const config = {
       themes: {
         dark: {
           colors: {
-            background: palette.night,
-            foreground: palette.mist,
-            divider: palette.crackle,
-            focus: palette.brass,
-            content1: palette.depth,
-            primary: { DEFAULT: palette.brass, foreground: palette.night },
+            background: xuanHuang.xuan,
+            foreground: xuanHuang.silk,
+            divider: xuanHuang.bone,
+            focus: xuanHuang.huang,
+            content1: xuanHuang.lacquer,
+            primary: { DEFAULT: xuanHuang.huang, foreground: xuanHuang.xuan },
           },
         },
       },

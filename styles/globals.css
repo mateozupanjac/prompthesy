@@ -151,3 +151,83 @@
     stroke-dashoffset: 0;
   }
 }
+
+/* Reading: each changing line crosses to the second hexagram and settles there as its opposite */
+@keyframes change-cross {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.change-cross {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: change-cross 900ms ease-out forwards;
+}
+
+@keyframes change-arrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.change-arrive {
+  animation: change-arrive 800ms ease-out 1300ms both;
+}
+
+@keyframes change-settle {
+  from {
+    fill: #c2321f;
+  }
+  to {
+    fill: #e8dfc8;
+  }
+}
+
+.change-settle {
+  animation: change-settle 1400ms ease-in-out 1900ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .change-cross {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+
+  .change-arrive {
+    animation: none;
+  }
+
+  .change-settle {
+    fill: #e8dfc8;
+    animation: none;
+  }
+}
+
+/* Reading: the ring behind the hero traces the way from the first hexagram to the second */
+.ring-path path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: change-cross 1600ms ease-in-out 2000ms forwards;
+}
+
+.ring-path circle {
+  animation: change-arrive 600ms ease-out 2000ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring-path path {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+
+  .ring-path circle {
+    animation: none;
+  }
+}

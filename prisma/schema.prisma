@@ -10,12 +10,12 @@ datasource db {
 
 /// ---------- Canonical I Ching content ----------
 model Trigram {
-  id      Int    @id // 1..8 (QIAN,KUN,ZHEN,KAN,GEN,XUN,LI,DUI)
-  key     String @unique
-  binary  String @unique @db.Char(3) // bottom → top, 1 = yang, 0 = yin
+  id      Int     @id // 1..8 (QIAN,KUN,ZHEN,KAN,GEN,XUN,LI,DUI)
+  key     String  @unique
+  binary  String  @unique @db.Char(3) // bottom → top, 1 = yang, 0 = yin
   hanzi   String
   pinyin  String
-  name    String 
+  name    String
   meaning String?
 
   upperOf Hexagram[] @relation("hex_upper")
@@ -23,18 +23,18 @@ model Trigram {
 }
 
 model Hexagram {
-  id          Int     @id
-  key         String  @unique
-  slug        String  @unique
-  binary      String  @unique @db.Char(6) // bottom → top: lower trigram + upper trigram
-  hanzi       String // traditional characters
-  pinyin      String
-  name        String  
-  judgment    String  
-  imageText   String?
-  comment     String? 
-  footnote    String? 
-  tags        String[]
+  id        Int      @id
+  key       String   @unique
+  slug      String   @unique
+  binary    String   @unique @db.Char(6) // bottom → top: lower trigram + upper trigram
+  hanzi     String // traditional characters
+  pinyin    String
+  name      String
+  judgment  String
+  imageText String?
+  comment   String?
+  footnote  String?
+  tags      String[]
 
   upperTrigramId Int
   lowerTrigramId Int
@@ -54,7 +54,7 @@ model Line {
   id         Int      @id @default(autoincrement())
   hexagramId Int
   number     Int // 1 (bottom) .. 6 (top)
-  text       String  
+  text       String
   Hexagram   Hexagram @relation(fields: [hexagramId], references: [id])
 
   @@unique([hexagramId, number])
@@ -72,11 +72,12 @@ model ContentSource {
 
 /// ---------- Auth.js v5 compatible ----------
 model User {
-  id        String   @id @default(cuid())
-  name      String?
-  email     String?  @unique
-  image     String?
-  createdAt DateTime @default(now())
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  createdAt     DateTime  @default(now())
 
   readings  Reading[]
   chats     ChatSession[]
@@ -136,6 +137,8 @@ model Reading {
   resultHexagramId Int
   question         String?
   notes            String?
+  /// AI interpretation of the reading for its question, written once on first view
+  interpretation   String? @db.Text
 
   User           User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
   baseHexagram   Hexagram      @relation("reading_base_hex", fields: [baseHexagramId], references: [id])

@@ -263,14 +263,23 @@ function usePointerTilt(
   }, [stage, root, active]);
 }
 
-export function TaijiLogin() {
+export function TaijiLogin({
+  error,
+  googleEnabled,
+  redirectTo,
+}: {
+  error?: string;
+  googleEnabled: boolean;
+  redirectTo: string;
+}) {
   const reducedMotion = useReducedMotion();
   const targets = useRef<TaijituTargets>({ scale: 1, spin: 0.05, glow: 0 });
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
-  const [complete, setComplete] = useState(false);
-  const [skipped, setSkipped] = useState(false);
+  // Someone sent back after a failed sign-in goes straight to the form
+  const [complete, setComplete] = useState(Boolean(error));
+  const [skipped, setSkipped] = useState(Boolean(error));
   // The SVG taijitu holds the centre until the WebGL one has drawn its first frame
   const [canvasDrawn, setCanvasDrawn] = useState(false);
   const p = useRef(0);
@@ -597,7 +606,12 @@ export function TaijiLogin() {
               <h1 className="font-noto-display text-3xl font-light text-silk">
                 Sign in to ask the Changes
               </h1>
-              <LoginForm id="login" />
+              <LoginForm
+                error={error}
+                googleEnabled={googleEnabled}
+                id="login"
+                redirectTo={redirectTo}
+              />
             </div>
           </div>
         )}

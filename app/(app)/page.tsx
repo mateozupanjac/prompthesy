@@ -1,7 +1,7 @@
 import { CastingRitual } from "@/components/casting/casting-ritual";
 
-export const metadata = { title: "Ask a question" };
+export const metadata = { title: "Ask" };
 
-export default function NewReadingPage() {
+export default function AskPage() {
   return <CastingRitual />;
 }

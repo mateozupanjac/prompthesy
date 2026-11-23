@@ -13,21 +13,21 @@ export function Coin({ value }: { value: CoinValue }) {
       viewBox="0 0 100 100"
     >
       <circle
-        className="fill-depth stroke-celadon"
+        className="fill-lacquer stroke-bone"
         cx="50"
         cy="50"
         r="45"
         strokeWidth="3"
       />
       <circle
-        className="fill-none stroke-crackle"
+        className="fill-none stroke-bone"
         cx="50"
         cy="50"
         r="38"
         strokeWidth="2"
       />
       <rect
-        className="fill-night stroke-celadon"
+        className="fill-xuan stroke-bone"
         height="22"
         strokeWidth="3"
         width="22"
@@ -35,7 +35,7 @@ export function Coin({ value }: { value: CoinValue }) {
         y="39"
       />
       {inscribed && (
-        <g className="fill-mist">
+        <g className="fill-silk">
           <rect height="12" width="5" x="47.5" y="19" />
           <rect height="12" width="5" x="47.5" y="69" />
           <rect height="5" width="12" x="19" y="47.5" />

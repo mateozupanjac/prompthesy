@@ -1,12 +1,19 @@
 import { NextResponse } from "next/server";
 
+import { getCurrentUser } from "@/lib/auth/session";
 import {
   createReading,
   InvalidReadingInput,
-  parseCreateReadingInput,
+  parseReadingRequest,
 } from "@/lib/readings";
 
 export async function POST(request: Request) {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    return NextResponse.json({ error: "Sign in first" }, { status: 401 });
+  }
+
   let body: unknown;
 
   try {
@@ -16,7 +23,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const reading = await createReading(parseCreateReadingInput(body));
+    const reading = await createReading(user.id, parseReadingRequest(body));
 
     return NextResponse.json(reading, { status: 201 });
   } catch (error) {

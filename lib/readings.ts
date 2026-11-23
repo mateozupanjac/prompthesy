@@ -12,12 +12,11 @@ import prisma from "./prisma";
 
 export type ReadingMethod = "3_coins" | "manual";
 
-export type CreateReadingInput = {
+export type ReadingRequest = {
   method: ReadingMethod;
   question?: string | null;
   notes?: string | null;
   lines?: LineValue[]; // manual only: six values, bottom → top
-  userId?: string | null;
 };
 
 export class InvalidReadingInput extends Error {}
@@ -54,7 +53,7 @@ const validLines = (lines: unknown): LineValue[] => {
 };
 
 /** Validates an untrusted request body (e.g. from POST /api/readings). */
-export function parseCreateReadingInput(body: unknown): CreateReadingInput {
+export function parseReadingRequest(body: unknown): ReadingRequest {
   if (typeof body !== "object" || body === null) {
     throw new InvalidReadingInput("Body must be a JSON object");
   }
@@ -64,7 +63,7 @@ export function parseCreateReadingInput(body: unknown): CreateReadingInput {
     throw new InvalidReadingInput('method must be "3_coins" or "manual"');
   }
 
-  const input: CreateReadingInput = {
+  const input: ReadingRequest = {
     method,
     question: optionalText(question, "question", MAX_QUESTION),
     notes: optionalText(notes, "notes", MAX_NOTES),
@@ -83,7 +82,7 @@ const hexagramSummary = {
   binary: true,
 } as const;
 
-export async function createReading(input: CreateReadingInput) {
+export async function createReading(userId: string, input: ReadingRequest) {
   // The seed is always generated server-side: accepting one from the client
   // would let it pick the outcome. It's stored so the tosses can be audited.
   const seed = input.method === "3_coins" ? randomSeed() : null;
@@ -102,7 +101,7 @@ export async function createReading(input: CreateReadingInput) {
       resultHexagramId: cast.resultHexagramId,
       question: input.question ?? null,
       notes: input.notes ?? null,
-      userId: input.userId ?? null,
+      userId,
     },
     omit: { seed: true, userId: true },
     include: {
@@ -122,15 +121,57 @@ const hexagramWithContent = {
   },
 } as const;
 
-// TODO: restrict to the owner or a ShareLink token once auth exists;
-// until then never expose who owns a reading or the seed behind it.
-export async function getReading(id: string) {
-  return prisma.reading.findUnique({
-    where: { id },
+/** One of the user's readings, or null if it doesn't exist or isn't theirs. */
+// TODO: also open readings through a ShareLink token
+export async function getReading(id: string, userId: string) {
+  return prisma.reading.findFirst({
+    where: { id, userId },
     omit: { seed: true, userId: true },
     include: {
       baseHexagram: hexagramWithContent,
       resultHexagram: hexagramWithContent,
+    },
+  });
+}
+
+export type ReadingWithContent = NonNullable<
+  Awaited<ReturnType<typeof getReading>>
+>;
+
+export const MAX_NOTE = MAX_NOTES;
+
+/** Replaces the reader's own note on a reading; false if it isn't theirs. */
+export async function saveNote(id: string, userId: string, note: unknown) {
+  const notes = optionalText(note, "note", MAX_NOTES);
+  const { count } = await prisma.reading.updateMany({
+    where: { id, userId },
+    data: { notes },
+  });
+
+  return count === 1;
+}
+
+/** Saves the interpretation unless one was saved first (two tabs, a reload). */
+export async function saveInterpretation(id: string, interpretation: string) {
+  await prisma.reading.updateMany({
+    where: { id, interpretation: null },
+    data: { interpretation },
+  });
+}
+
+/** The user's readings, newest first. */
+export async function listReadings(userId: string) {
+  return prisma.reading.findMany({
+    where: { userId },
+    orderBy: { createdAt: "desc" },
+    take: 100,
+    select: {
+      id: true,
+      createdAt: true,
+      question: true,
+      movingLines: true,
+      baseHexagram: { select: hexagramSummary },
+      resultHexagram: { select: hexagramSummary },
     },
   });
 }

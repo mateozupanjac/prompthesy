@@ -22,12 +22,13 @@ const SCALE_INNER = BOTTOM_RADIUS - 0.22;
 const SCALE_OUTER = BOTTOM_RADIUS + 5 * LINE_STEP + 0.2;
 const TILT = -0.16;
 
+// 玄黃: bone at rest, silk once cast, cinnabar for change; ruled-out hexagrams sink toward 玄
 const COLORS = {
-  dim: new THREE.Color("#30504A"),
-  celadon: new THREE.Color("#8FB9A8"),
-  mist: new THREE.Color("#D9E2DE"),
-  brass: new THREE.Color("#C9A55C"),
-  crackle: new THREE.Color("#3E5E55"),
+  dim: new THREE.Color("#2E2823"),
+  rest: new THREE.Color("#8A8178"),
+  cast: new THREE.Color("#E8DFC8"),
+  change: new THREE.Color("#C2321F"),
+  scale: new THREE.Color("#3A332C"),
 };
 
 export type RingState = {
@@ -88,15 +89,15 @@ function targetColor(bar: Bar, state: RingState): THREE.Color {
   const complete = prefix.length === 6;
 
   if (complete && resultBinary && resultBinary !== prefix) {
-    if (bar.binary === resultBinary) return COLORS.brass;
+    if (bar.binary === resultBinary) return COLORS.change;
   }
   if (!matchesPrefix(bar.binary, prefix)) return COLORS.dim;
   if (complete) {
-    return movingLines.includes(bar.line + 1) ? COLORS.brass : COLORS.mist;
+    return movingLines.includes(bar.line + 1) ? COLORS.change : COLORS.cast;
   }
 
   // Still casting: the lines already cast are shared by every candidate
-  return bar.line < prefix.length ? COLORS.mist : COLORS.celadon;
+  return bar.line < prefix.length ? COLORS.cast : COLORS.rest;
 }
 
 /** Rotation that brings the remaining candidates (or the cast hexagram) to the top. */
@@ -159,7 +160,7 @@ function ChangeArc({
     );
   });
 
-  return <Line ref={ref} color={COLORS.brass} lineWidth={2} points={points} />;
+  return <Line ref={ref} color={COLORS.change} lineWidth={2} points={points} />;
 }
 
 function EngravedScale() {
@@ -198,12 +199,12 @@ function EngravedScale() {
       {[SCALE_INNER, SCALE_OUTER].map((radius) => (
         <mesh key={radius}>
           <ringGeometry args={[radius - 0.008, radius + 0.008, 256]} />
-          <meshBasicMaterial color={COLORS.crackle} />
+          <meshBasicMaterial color={COLORS.scale} />
         </mesh>
       ))}
       <instancedMesh ref={tickRef} args={[undefined, undefined, ticks.length]}>
         <boxGeometry />
-        <meshBasicMaterial color={COLORS.crackle} />
+        <meshBasicMaterial color={COLORS.scale} />
       </instancedMesh>
     </group>
   );
@@ -230,7 +231,7 @@ function Ring(state: RingState) {
     if (!mesh) return;
     bars.forEach((bar, i) => mesh.setMatrixAt(i, bar.matrix));
     mesh.instanceMatrix.needsUpdate = true;
-    current.current = bars.map(() => COLORS.celadon.clone());
+    current.current = bars.map(() => COLORS.rest.clone());
     current.current.forEach((c, i) => mesh.setColorAt(i, c));
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   }, [bars]);
@@ -261,7 +262,7 @@ function Ring(state: RingState) {
       {/* Fixed index: where the cast hexagram comes to rest */}
       <mesh position={[0, SCALE_OUTER + 0.16, 0]} rotation={[0, 0, Math.PI]}>
         <circleGeometry args={[0.09, 3]} />
-        <meshBasicMaterial color={COLORS.mist} />
+        <meshBasicMaterial color={COLORS.cast} />
       </mesh>
       <group ref={groupRef}>
         <instancedMesh ref={meshRef} args={[undefined, undefined, bars.length]}>

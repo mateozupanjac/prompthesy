@@ -23,11 +23,11 @@ export function CastLines({ lines }: { lines: CastLine[] }) {
             <li
               key={i}
               aria-hidden
-              className={clsx(bar, "border border-dashed border-crackle/70")}
+              className={clsx(bar, "border border-dashed border-bone/70")}
             />
           );
         }
-        const color = isMoving(line.value) ? "bg-brass" : "bg-mist";
+        const color = isMoving(line.value) ? "bg-cinnabar" : "bg-silk";
 
         return (
           <li
@@ -44,7 +44,7 @@ export function CastLines({ lines }: { lines: CastLine[] }) {
               </>
             )}
             {isMoving(line.value) && (
-              <span className="absolute left-full top-1/2 ml-3 -translate-y-1/2 text-sm leading-none text-brass">
+              <span className="absolute left-full top-1/2 ml-3 -translate-y-1/2 text-sm leading-none text-huang">
                 {MOVING_MARK[line.value]}
               </span>
             )}
